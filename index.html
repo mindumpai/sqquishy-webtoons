@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Sqquishy Webtoons</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  :root{
+    --ink:#0d2b2e; --ink2:#123a3d; --card:#16454a; --line:#1f5a60;
+    --paper:#f4fbf9; --muted:#a8cdc9; --accent:#ffb84d; --accent2:#ff7d9c;
+    --teal:#2ec4b6; --radius:18px;
+  }
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:"Nunito",system-ui,sans-serif;background:var(--ink);color:var(--paper);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  button{font-family:inherit;cursor:pointer;min-height:2.75rem}
+  button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  img{display:block}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+  .view{display:none}
+  .view.open{display:block}
+
+  /* ---------- Library / series headers ---------- */
+  .hero{padding:28px 0 8px}
+  .series-tag{display:inline-block;background:var(--accent);color:#4a2c00;font-weight:800;
+    font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;padding:5px 12px;border-radius:999px}
+  h1{font-family:"Baloo 2",system-ui,sans-serif;font-size:clamp(2rem,6vw,3.4rem);line-height:1.05;margin:14px 0 8px}
+  .hero p{color:var(--muted);font-size:1.02rem;line-height:1.55;margin:0 0 18px;max-width:640px}
+  .hero-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .btn-primary{background:var(--teal);color:#05302c;border:0;border-radius:999px;padding:12px 22px;
+    font-weight:800;font-size:1rem}
+  .btn-primary:active{transform:scale(.98)}
+  .btn-ghost{background:transparent;border:1px solid var(--line);color:var(--paper);border-radius:999px;
+    padding:12px 22px;font-weight:800;font-size:1rem}
+  .season-meta{color:var(--muted);font-weight:700;font-size:.92rem}
+  .section-title{font-family:"Baloo 2",system-ui,sans-serif;font-size:1.35rem;margin:30px 0 14px}
+  .back-link{background:transparent;border:1px solid var(--line);color:var(--paper);border-radius:999px;
+    padding:8px 16px;font-weight:800;font-size:.92rem;margin-top:20px}
+
+  /* ---------- Title cards (library) ---------- */
+  .titles{display:grid;grid-template-columns:1fr;gap:14px;padding-bottom:44px}
+  @media(min-width:700px){.titles{grid-template-columns:repeat(2,1fr);gap:18px}}
+  @media(min-width:1100px){.titles{grid-template-columns:repeat(4,1fr)}}
+  .title-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+    text-align:left;color:inherit;padding:0;width:100%;display:flex;flex-direction:row;text-decoration:none;cursor:pointer}
+  .title-card *, .card *{pointer-events:none}
+  .read-pill{display:inline-block;background:var(--teal);color:#05302c;font-weight:800;font-size:.92rem;
+    padding:9px 18px;border-radius:999px;margin-top:12px}
+  .title-card:active{transform:scale(.985)}
+  @media(hover:hover){.title-card:hover{border-color:var(--teal)}}
+  .title-cover{position:relative;width:38%;flex:none;align-self:flex-start;aspect-ratio:3/4;overflow:hidden;background:#0a2224}
+  .title-cover img{width:100%;height:100%;object-fit:cover;object-position:top}
+  @media(min-width:700px){
+    .title-card{flex-direction:column}
+    .title-cover{width:100%}
+  }
+  .title-body{padding:16px;display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
+  .title-name{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:1.3rem;line-height:1.15}
+  .title-desc{color:var(--muted);font-size:.92rem;line-height:1.5;font-weight:600}
+  .title-meta{color:var(--teal);font-size:.88rem;font-weight:800;margin-top:auto;padding-top:8px}
+
+  /* ---------- Episode cards ---------- */
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;padding-bottom:44px}
+  @media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr);gap:18px}}
+  @media(min-width:1024px){.grid{grid-template-columns:repeat(5,1fr)}}
+  .grid.single{grid-template-columns:1fr;max-width:420px}
+  @media(min-width:640px){.grid.single{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+    text-align:left;color:inherit;padding:0;width:100%;display:flex;flex-direction:column;text-decoration:none;cursor:pointer}
+  .card:active{transform:scale(.985)}
+  @media(hover:hover){.card:hover{border-color:var(--teal)}}
+  .cover{position:relative;aspect-ratio:3/4;overflow:hidden;background:#0a2224}
+  .cover img{width:100%;height:100%;object-fit:cover;object-position:top}
+  .ep-badge{position:absolute;bottom:10px;left:10px;background:rgba(6,32,34,.88);color:#fff;
+    font-family:"Baloo 2",sans-serif;font-weight:700;font-size:.85rem;padding:4px 11px;border-radius:999px}
+  .finale-badge{position:absolute;top:10px;right:10px;background:var(--accent2);color:#4a0e1e;
+    font-weight:800;font-size:.72rem;padding:4px 10px;border-radius:999px;text-transform:uppercase;letter-spacing:.05em}
+  .card-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:5px;flex:1}
+  .card-title{font-family:"Baloo 2",sans-serif;font-weight:700;font-size:1.05rem;line-height:1.2}
+  .card-meta{color:var(--muted);font-size:.85rem;font-weight:700;margin-top:auto}
+  .status{color:var(--teal)}
+
+  /* ---------- Reader ---------- */
+  #reader{background:#e8efec;min-height:100vh}
+  .reader-bar{position:sticky;top:0;z-index:20;background:rgba(13,43,46,.97);color:var(--paper);
+    border-bottom:1px solid var(--line)}
+  .reader-bar-inner{max-width:860px;margin:0 auto;padding:8px 12px;display:flex;align-items:center;gap:8px}
+  .bar-btn{background:transparent;border:1px solid var(--line);color:var(--paper);border-radius:999px;
+    padding:8px 16px;font-weight:800;font-size:.92rem;white-space:nowrap}
+  .bar-btn:disabled{opacity:.35;cursor:default}
+  .reader-title{flex:1;min-width:0;text-align:center;font-family:"Baloo 2",sans-serif;font-weight:700;
+    font-size:1rem;line-height:1.15}
+  .reader-title small{display:block;font-family:"Nunito",sans-serif;font-weight:700;color:var(--muted);font-size:.75rem}
+  .progress{height:4px;background:var(--ink2)}
+  .progress-fill{height:100%;width:0;background:var(--accent);transition:width .15s linear}
+  .strip{max-width:800px;margin:0 auto;background:#fff;box-shadow:0 0 40px rgba(13,43,46,.18)}
+  .strip img{width:100%;height:auto}
+  .end-card{max-width:800px;margin:0 auto;background:var(--ink);color:var(--paper);
+    padding:34px 22px calc(40px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));text-align:center}
+  .end-card h2{font-family:"Baloo 2",sans-serif;margin:0 0 6px;font-size:1.5rem}
+  .end-card p{color:var(--muted);margin:0 0 20px;font-weight:600}
+  .end-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  @media(max-width:480px){
+    .reader-title{font-size:.9rem}
+    .bar-btn{padding:8px 12px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ LIBRARY: whole webtoons by name ============ -->
+<div id="library" class="view open">
+  <div class="wrap">
+    <header class="hero">
+      <span class="series-tag">Webtoon library</span>
+      <h1>Sqquishy Webtoons</h1>
+      <p>Pick a webtoon, then an episode, and scroll to read it top to bottom.</p>
+    </header>
+    <h2 class="section-title">Webtoons</h2>
+    <div class="titles" id="titles"></div>
+  </div>
+</div>
+
+<!-- ============ SERIES: episode list ============ -->
+<div id="series" class="view">
+  <div class="wrap">
+    <button class="back-link" id="series-back">← Library</button>
+    <header class="hero">
+      <span class="series-tag" id="series-tag">Webtoon</span>
+      <h1 id="series-name"></h1>
+      <p id="series-desc"></p>
+      <div class="hero-actions">
+        <button class="btn-primary" id="series-start">▶ Start Episode 1</button>
+        <span class="season-meta" id="series-meta"></span>
+      </div>
+    </header>
+    <h2 class="section-title">Episodes</h2>
+    <div class="grid" id="grid"></div>
+  </div>
+</div>
+
+<!-- ============ READER ============ -->
+<div id="reader" class="view">
+  <div class="reader-bar">
+    <div class="reader-bar-inner">
+      <button class="bar-btn" id="back-btn">← Episodes</button>
+      <div class="reader-title"><span id="reader-name"></span><small id="reader-sub"></small></div>
+      <button class="bar-btn" id="prev-btn">‹ Prev</button>
+      <button class="bar-btn" id="next-btn">Next ›</button>
+    </div>
+    <div class="progress"><div class="progress-fill" id="progress-fill"></div></div>
+  </div>
+  <div class="strip" id="strip"></div>
+  <div class="end-card">
+    <h2 id="end-title"></h2>
+    <p id="end-sub"></p>
+    <div class="end-actions">
+      <button class="btn-ghost" id="end-episodes">← All episodes</button>
+      <button class="btn-ghost" id="end-library">Library</button>
+      <button class="btn-primary" id="end-next"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   LIBRARY DATA — whole webtoons, each with its episodes.
+   Episode fields:
+     dir:      folder under assets/ holding cover.webp + strips
+     segments: story segments in the episode (shown to the reader)
+     strips:   strip files (strip-01.webp …), each holding two
+               consecutive segments stacked in reading order, so the
+               space ships fewer files. Last strip holds one segment
+               when the segment count is odd.
+     h:        strip heights in px, only when a strip is not the
+               standard 6400 (two 3200 segments) / 3200 (one segment)
+   ============================================================ */
+var LIBRARY = [
+  {
+    id: "nano",
+    title: "Nano Tech in Sqquishy Town",
+    cover: "assets/ep01/cover.webp",
+    desc: "In Sqquishy Town, slimes can become anything they can imagine, but holding a shape " +
+          "drinks your water, and the CORE is running low. One small slime, one drying friend, " +
+          "one drop at a time.",
+    episodes: [
+      { n:1,  title:"One Drop",               dir:"ep01", segments:32, strips:16 },
+      { n:2,  title:"Loss Acceptable",        dir:"ep02", segments:29, strips:15 },
+      { n:3,  title:"The Fastest Stranger",   dir:"ep03", segments:31, strips:16 },
+      { n:4,  title:"The Same Face",          dir:"ep04", segments:32, strips:16,
+        h:[6400,6400,6400,6400,6400,6400,6400,6400,6400,6400,6400,4800,6400,6400,4800,6400] },
+      { n:5,  title:"One Hundred Better Faces", dir:"ep05", segments:30, strips:15,
+        h:[6400,6400,6400,6400,6400,6400,6400,6400,6400,6400,6400,6400,4800,4800,6400] },
+      { n:6,  title:"One Is Not a Number",    dir:"ep06", segments:30, strips:15 },
+      { n:7,  title:"The Small Dry Life",     dir:"ep07", segments:30, strips:15 },
+      { n:8,  title:"One Body, One Vote",     dir:"ep08", segments:31, strips:16 },
+      { n:9,  title:"The Guardian Offer",     dir:"ep09", segments:31, strips:16 },
+      { n:10, title:"Crooked",                dir:"ep10", segments:35, strips:18, finale:true }
+    ]
+  },
+  {
+    id: "night",
+    title: "The Night Ledger",
+    cover: "assets/night/ep01/cover.webp",
+    coverFirst: true,
+    badge: "Available now",
+    desc: "At 3:17 a.m. eight night workers share nine cups around one empty place. A parcel " +
+          "for a dead man, a sold block, sixty days, and a ledger with a torn ninth line. " +
+          "All 12 episodes, available now.",
+    episodes: [
+      { n:1,  title:"The Notice on the Glass", dir:"night/ep01", segments:27, strips:14 },
+      { n:2,  title:"Leave the Line Empty",    dir:"night/ep02", segments:26, strips:13 },
+      { n:3,  title:"After the Music Stops",   dir:"night/ep03", segments:28, strips:14 },
+      { n:4,  title:"One True Picture",        dir:"night/ep04", segments:26, strips:13 },
+      { n:5,  title:"Paid in Full",            dir:"night/ep05", segments:29, strips:15 },
+      { n:6,  title:"Ask for Nothing",         dir:"night/ep06", segments:27, strips:14 },
+      { n:7,  title:"The Door Keeper",         dir:"night/ep07", segments:16, strips:8 },
+      { n:8,  title:"Fixed by Time",           dir:"night/ep08", segments:16, strips:8 },
+      { n:9,  title:"Night Market",            dir:"night/ep09", segments:16, strips:8 },
+      { n:10, title:"Staying, Leaving",        dir:"night/ep10", segments:16, strips:8 },
+      { n:11, title:"The Open Entry",          dir:"night/ep11", segments:16, strips:8 },
+      { n:12, title:"The Last Cup",            dir:"night/ep12", segments:16, strips:8, finale:true }
+    ]
+  },
+  {
+    id: "sun",
+    title: "The Sun Also Rises",
+    cover: "assets/sun/cover.webp",
+    desc: "Jake and Brett love each other but cannot be together, so their Paris circle drifts " +
+          "to Spain's Pamplona festival, where Brett falls for young bullfighter Romero. One full episode.",
+    episodes: [
+      { n:1, title:"The Sun Also Rises", dir:"sun", segments:14, strips:7 }
+    ]
+  },
+  {
+    id: "pride",
+    title: "Pride and Prejudice",
+    cover: "assets/pride/cover.webp",
+    desc: "Elizabeth overhears Darcy's insult at a charity gala and judges him ever after, while " +
+          "he must unlearn his pride to earn her. One full episode.",
+    episodes: [
+      { n:1, title:"Pride and Prejudice", dir:"pride", segments:14, strips:7 }
+    ]
+  }
+];
+
+function pad(n){ return (n<10?"0":"")+n; }
+function epDir(ep){ return "assets/"+ep.dir+"/"; }
+function stripHeight(ep, idx){
+  if (ep.h) return ep.h[idx];
+  return (idx === ep.strips-1 && ep.segments % 2 === 1) ? 3200 : 6400;
+}
+function findSeries(id){
+  for (var i=0;i<LIBRARY.length;i++) if (LIBRARY[i].id===id) return LIBRARY[i];
+  return null;
+}
+function findEp(series,n){
+  for (var i=0;i<series.episodes.length;i++)
+    if (series.episodes[i].n===n) return series.episodes[i];
+  return null;
+}
+
+/* ---------- Views ---------- */
+var views = {
+  library: document.getElementById("library"),
+  series:  document.getElementById("series"),
+  reader:  document.getElementById("reader")
+};
+var currentSeries = null, currentEp = null;
+
+function show(name){
+  for (var k in views) views[k].classList.toggle("open", k===name);
+  window.scrollTo(0,0);
+}
+var lastRouted = null;
+function go(hash){
+  /* pushState can throw inside a sandboxed iframe (opaque origin).
+     Never let that stop navigation: route from the target hash directly. */
+  try {
+    if (location.hash !== hash) history.pushState(null,"",hash);
+  } catch (e) { /* hash stays put; route(hash) below still opens the view */ }
+  route(hash);
+}
+
+/* ---------- Library ---------- */
+var titlesEl = document.getElementById("titles");
+LIBRARY.forEach(function(s){
+  var segs = 0;
+  s.episodes.forEach(function(ep){ segs += ep.segments; });
+  var card = document.createElement("a");
+  card.className = "title-card";
+  card.href = "#"+s.id;
+  card.setAttribute("aria-label","Open "+s.title);
+  card.innerHTML =
+    '<div class="title-cover"><img src="'+s.cover+'" alt="'+s.title+' cover" loading="lazy"></div>' +
+    '<div class="title-body"><div class="title-name">'+s.title+'</div>' +
+    '<div class="title-desc">'+s.desc+'</div>' +
+    '<div class="title-meta">'+(s.badge ? s.badge+" · " : "")+(s.episodes.length===1
+        ? "1 full episode · "+segs+" segments"
+        : s.episodes.length+" episodes · "+segs+" segments")+'</div>' +
+    '<div><span class="read-pill">Tap to read ›</span></div></div>';
+  card.addEventListener("click", function(e){ e.preventDefault(); go("#"+s.id); });
+  titlesEl.appendChild(card);
+});
+
+/* ---------- Series / episode list ---------- */
+function openSeries(s){
+  currentSeries = s; currentEp = null;
+  document.getElementById("series-name").textContent = s.title;
+  document.getElementById("series-desc").textContent = s.desc;
+  var segs = 0;
+  s.episodes.forEach(function(ep){ segs += ep.segments; });
+  document.getElementById("series-meta").textContent =
+    (s.episodes.length===1 ? "1 full episode" : s.episodes.length+" episodes") +
+    " · " + segs + " segments";
+  var grid = document.getElementById("grid");
+  grid.className = "grid" + (s.episodes.length===1 ? " single" : "");
+  grid.innerHTML = "";
+  s.episodes.forEach(function(ep){
+    var count = ep.segments;
+    var card = document.createElement("a");
+    card.className = "card";
+    card.href = "#"+s.id+"/ep"+pad(ep.n);
+    card.setAttribute("aria-label","Read Episode "+ep.n+": "+ep.title);
+    card.innerHTML =
+      '<div class="cover"><img src="'+epDir(ep)+'cover.webp" alt="Episode '+ep.n+' cover" loading="lazy">' +
+      '<span class="ep-badge">EP '+pad(ep.n)+'</span>' +
+      (ep.finale ? '<span class="finale-badge">Finale</span>' : '') + '</div>' +
+      '<div class="card-body"><div class="card-title">'+ep.title+'</div>' +
+      '<div class="card-meta"><span class="status">● Ready</span> · '+count+' segments</div></div>';
+    card.addEventListener("click", function(e){ e.preventDefault(); go("#"+s.id+"/ep"+pad(ep.n)); });
+    grid.appendChild(card);
+  });
+  show("series");
+}
+document.getElementById("series-back").addEventListener("click", function(){ go("#"); });
+document.getElementById("series-start").addEventListener("click", function(){
+  if (currentSeries) go("#"+currentSeries.id+"/ep01");
+});
+
+/* ---------- Reader ---------- */
+var stripEl = document.getElementById("strip");
+function openEpisode(s, ep){
+  currentSeries = s; currentEp = ep;
+  document.getElementById("reader-name").textContent =
+    s.episodes.length===1 ? s.title : "EP "+pad(ep.n)+" · "+ep.title;
+  document.getElementById("reader-sub").textContent =
+    s.title+" · "+ep.segments+" segments · scroll to read";
+  stripEl.innerHTML = "";
+  if (s.coverFirst){
+    var cov = document.createElement("img");
+    cov.src = epDir(ep)+"cover.webp";
+    cov.alt = s.title+" Episode "+ep.n+" cover";
+    cov.width = 800; cov.height = 1200;
+    stripEl.appendChild(cov);
+  }
+  for (var idx=0; idx<ep.strips; idx++){
+    var img = document.createElement("img");
+    img.src = epDir(ep)+"strip-"+pad(idx+1)+".webp";
+    var first = idx*2+1, last = Math.min(first+1, ep.segments);
+    img.alt = s.title+", segment"+(last>first ? "s "+first+"–"+last : " "+first)+
+              " of "+ep.segments;
+    img.width = 800; img.height = stripHeight(ep, idx);
+    if (idx > 0) img.loading = "lazy";
+    stripEl.appendChild(img);
+  }
+  var prev = findEp(s, ep.n-1), next = findEp(s, ep.n+1);
+  document.getElementById("prev-btn").disabled = !prev;
+  document.getElementById("next-btn").disabled = !next;
+  document.getElementById("end-title").textContent =
+    s.episodes.length===1 ? "The End" : "End of Episode "+ep.n;
+  document.getElementById("end-sub").textContent = next
+    ? "Next: EP "+pad(next.n)+" · "+next.title
+    : (s.episodes.length===1
+        ? "That is the full episode. Thanks for reading."
+        : "That is the season finale. Thanks for reading.");
+  var endNext = document.getElementById("end-next");
+  endNext.style.display = next ? "" : "none";
+  if (next) endNext.textContent = "Read Episode "+next.n+" ›";
+  show("reader");
+  updateProgress();
+}
+document.getElementById("back-btn").addEventListener("click", function(){
+  if (currentSeries) go("#"+currentSeries.id);
+});
+document.getElementById("end-episodes").addEventListener("click", function(){
+  if (currentSeries) go("#"+currentSeries.id);
+});
+document.getElementById("end-library").addEventListener("click", function(){ go("#"); });
+document.getElementById("prev-btn").addEventListener("click", function(){
+  if (currentSeries && currentEp) go("#"+currentSeries.id+"/ep"+pad(currentEp.n-1));
+});
+document.getElementById("next-btn").addEventListener("click", function(){
+  if (currentSeries && currentEp) go("#"+currentSeries.id+"/ep"+pad(currentEp.n+1));
+});
+document.getElementById("end-next").addEventListener("click", function(){
+  if (currentSeries && currentEp) go("#"+currentSeries.id+"/ep"+pad(currentEp.n+1));
+});
+
+function updateProgress(){
+  if (!currentEp) return;
+  var max = document.documentElement.scrollHeight - window.innerHeight;
+  var pct = max > 0 ? Math.min(100, (window.scrollY/max)*100) : 0;
+  document.getElementById("progress-fill").style.width = pct+"%";
+}
+window.addEventListener("scroll", updateProgress, {passive:true});
+
+/* ---------- Routing: #  #nano  #nano/ep01  (old #epNN still works) ---------- */
+function route(target){
+  var raw = (typeof target === "string") ? target : location.hash;
+  if (raw === lastRouted) return;
+  lastRouted = raw;
+  var h = raw.replace(/^#/,"");
+  var legacy = h.match(/^ep(\d+)$/);
+  if (legacy) h = "nano/ep"+pad(parseInt(legacy[1],10));
+  var parts = h.split("/");
+  var s = parts[0] ? findSeries(parts[0]) : null;
+  if (!s){ currentSeries = null; currentEp = null; show("library"); return; }
+  var m = parts[1] ? parts[1].match(/^ep(\d+)$/) : null;
+  var ep = m ? findEp(s, parseInt(m[1],10)) : null;
+  if (ep) openEpisode(s, ep);
+  else openSeries(s);
+}
+window.addEventListener("popstate", function(){ route(); });
+window.addEventListener("hashchange", function(){ route(); });
+route();
+</script>
+</body>
+</html>
